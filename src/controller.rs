@@ -44,6 +44,8 @@ pub enum UiEvent {
     Toggle,
     /// Pointer moved over the overlay (overlay-relative logical px).
     Motion(f64, f64),
+    /// A link was opened in the external browser.
+    ExternalOpened,
     Quit,
 }
 
@@ -391,6 +393,14 @@ impl Controller {
                 let rx = self.bounds.x as f64 + x * self.scale;
                 let ry = self.bounds.y as f64 + y * self.scale;
                 self.track_motion(rx, ry, ModState::default());
+            }
+            UiEvent::ExternalOpened => {
+                // Leave interactive mode without refocusing the game: the browser gets focus.
+                if self.interactable {
+                    self.interactable = false;
+                    self.tracker = None;
+                    self.cmd(OverlayCmd::Interactive(false));
+                }
             }
             UiEvent::Quit => {}
         }

@@ -57,8 +57,31 @@ pub fn run(
         settings.set_user_agent(Some(&ua));
         settings.set_enable_developer_extras(debug);
         settings.set_javascript_can_access_clipboard(true);
+        settings.set_javascript_can_open_windows_automatically(true);
     }
     window.set_child(Some(&webview));
+
+    // window.open() / target="_blank" (Trade, wiki, poe2db...): open in the default
+    // browser, like Electron's setWindowOpenHandler + shell.openExternal upstream.
+    {
+        let tx = ui_tx.clone();
+        let display = display.clone();
+        webview.connect_create(move |_, action| {
+            if let Some(uri) = action.request().and_then(|r| r.uri()) {
+                if uri.starts_with("https://") || uri.starts_with("http://") {
+                    // The launch context carries an xdg-activation token so the
+                    // compositor lets the browser come to the front.
+                    let ctx = display.app_launch_context();
+                    if let Err(e) = gtk4::gio::AppInfo::launch_default_for_uri(&uri, Some(&ctx)) {
+                        tracing::error!("cannot open {uri}: {e}");
+                    }
+                    // release the keyboard so the browser can take focus
+                    let _ = tx.send(UiEvent::ExternalOpened);
+                }
+            }
+            None
+        });
+    }
 
     let interactive = Rc::new(Cell::new(false));
     let overlay_key = Rc::new(RefCell::new(String::from("Shift + Space")));
