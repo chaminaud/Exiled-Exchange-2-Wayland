@@ -199,7 +199,11 @@ impl Controller {
                 Some(e) = client_rx.recv() => self.on_client(e).await,
                 Some(e) = x_rx.recv() => self.on_x(e),
                 Some(e) = ui_rx.recv() => {
-                    if matches!(e, UiEvent::Quit) { self.cmd(OverlayCmd::Quit); break; }
+                    if matches!(e, UiEvent::Quit) {
+                        self.log("info Quit requested from the tray");
+                        self.cmd(OverlayCmd::Quit);
+                        break;
+                    }
                     self.on_ui(e)
                 }
                 Some(e) = internal_rx.recv() => self.on_internal(e),
@@ -240,6 +244,7 @@ impl Controller {
             }
             "CLIENT->MAIN::user-action" => match p["action"].as_str() {
                 Some("quit") => {
+                    self.log("info Quit requested from the overlay menu");
                     self.cmd(OverlayCmd::Quit);
                 }
                 Some("stash-search") => {
