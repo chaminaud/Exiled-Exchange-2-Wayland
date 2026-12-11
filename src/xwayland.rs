@@ -248,14 +248,19 @@ impl XWayland {
         let is_game = win != 0 && !title.is_empty() && self.window_title(win).as_deref() == Some(title.as_str());
 
         if is_game {
-            let new_game = {
+            let (changed, first) = {
                 let mut st = self.state.lock().unwrap();
-                let new_game = st.game != Some(win);
+                let changed = st.game != Some(win);
+                let first = st.game.is_none();
                 st.game = Some(win);
-                new_game
+                (changed, first)
             };
-            if new_game {
+            if changed {
+                tracing::debug!("game window 0x{win:x}");
                 self.update_bounds(win);
+            }
+            // Wine may recreate its window: only announce the game once per launch.
+            if first {
                 let _ = self.tx.send(XEvent::Attached);
             }
         }

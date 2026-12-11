@@ -158,6 +158,7 @@ async fn proxy(State(s): State<Arc<AppState>>, Path(rest): Path<String>, req: Re
     }
 
     let method = req.method().clone();
+    let method_str = method.to_string();
     let mut headers = HeaderMap::new();
     for (k, v) in req.headers() {
         let k_str = k.as_str();
@@ -184,6 +185,7 @@ async fn proxy(State(s): State<Arc<AppState>>, Path(rest): Path<String>, req: Re
         }
     };
 
+    tracing::debug!("proxy {} {} -> {}", method_str, url, resp.status());
     let mut out = Response::builder().status(resp.status());
     for (k, v) in resp.headers() {
         // reqwest already decompressed the body

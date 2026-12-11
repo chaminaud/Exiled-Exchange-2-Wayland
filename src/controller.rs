@@ -401,6 +401,11 @@ impl Controller {
                 }
             }
             Internal::ItemText { target, text, position, focus_overlay } => {
+                tracing::debug!(
+                    "item-text target={target} pos={position:?} lines={} text={:?}",
+                    text.lines().count(),
+                    text.chars().take(300).collect::<String>()
+                );
                 self.tracker = None;
                 let (px, py) = self.to_css(position.0 as f64, position.1 as f64);
                 self.hub.send(
