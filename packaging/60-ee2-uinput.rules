@@ -1,0 +1,4 @@
+# Let the logged-in user create the virtual keyboard used by Exiled Exchange 2
+# (sends Ctrl+C / chat commands to the game). Install to /etc/udev/rules.d/ then:
+#   sudo udevadm control --reload && sudo udevadm trigger /dev/uinput
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
