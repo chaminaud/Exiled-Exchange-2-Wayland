@@ -43,7 +43,7 @@ Name=Exiled Exchange 2 (Wayland)
 Comment=Path of Exile 2 price-check overlay — Wayland port of github.com/Kvan7/Exiled-Exchange-2
 Exec=ee2
 Icon=exiled-exchange-2
-Categories=Game;Utility;
+Categories=Game;
 Terminal=false
 EOF
 cp "$APPDIR/usr/share/applications/exiled-exchange-2.desktop" "$APPDIR/"
