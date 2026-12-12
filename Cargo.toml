@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "Wayland-native host for Exiled Exchange 2, the Path of Exile 2 price-check overlay (https://github.com/Kvan7/Exiled-Exchange-2)"
 license = "MIT"
-repository = "https://github.com/chaminaud/ee2-wayland"
+repository = "https://github.com/chaminaud/Exiled-Exchange-2-Wayland"
 homepage = "https://github.com/Kvan7/Exiled-Exchange-2"
 
 [dependencies]

@@ -71,7 +71,7 @@ Logs: `RUST_LOG=ee2=debug`.
 ## AppImage
 
 Download `Exiled_Exchange_2-Wayland-*.AppImage` from the
-[releases](https://github.com/chaminaud/ee2-wayland/releases), then:
+[releases](https://github.com/chaminaud/Exiled-Exchange-2-Wayland/releases), then:
 
 ```sh
 chmod +x Exiled_Exchange_2-Wayland-*.AppImage
