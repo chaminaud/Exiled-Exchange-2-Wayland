@@ -9,6 +9,10 @@
 A Rust rewrite of the **host process** of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2)
 (the Path of Exile 2 price-check overlay), built for Linux Wayland (KDE Plasma, GNOME, wlroots).
 
+> ⚠️ **Only tested on KDE Plasma 6 (Wayland). It has not been tested on GNOME at all.**
+> GNOME (Mutter) does not support layer-shell, so the overlay falls back to a plain fullscreen
+> window that may not stay above the game; a GNOME Shell extension is still to be written.
+
 The upstream **Vue renderer is reused unchanged** (git submodule `upstream/`): the Rust host serves
 the same localhost HTTP/WebSocket contract as upstream's Electron `main/` process.
 
