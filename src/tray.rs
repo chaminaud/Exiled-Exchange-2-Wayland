@@ -36,6 +36,19 @@ impl ksni::Tray for Tray {
             .into(),
             MenuItem::Separator,
             StandardItem {
+                label: "Exiled Exchange 2 (upstream project)".into(),
+                activate: Box::new(|_| open(crate::server::UPSTREAM_REPO.to_string())),
+                ..Default::default()
+            }
+            .into(),
+            StandardItem {
+                label: "Wayland edition (this port)".into(),
+                activate: Box::new(|_| open(env!("CARGO_PKG_REPOSITORY").to_string())),
+                ..Default::default()
+            }
+            .into(),
+            MenuItem::Separator,
+            StandardItem {
                 label: "Open config folder".into(),
                 activate: Box::new(|_| open(crate::paths::apt_data().display().to_string())),
                 ..Default::default()

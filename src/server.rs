@@ -19,6 +19,7 @@ use tokio::sync::mpsc;
 use tower_http::services::{ServeDir, ServeFile};
 
 pub const UPSTREAM_VERSION: &str = "0.16.5";
+pub const UPSTREAM_REPO: &str = "https://github.com/Kvan7/Exiled-Exchange-2";
 
 const PROXY_HOSTS: &[&str] = &[
     "www.pathofexile.com",

@@ -1,5 +1,11 @@
 # Exiled Exchange 2 — Wayland edition
 
+> **This is an unofficial port.** All the price-check logic, UI, item parsing and data come from
+> **[Kvan7/Exiled-Exchange-2](https://github.com/Kvan7/Exiled-Exchange-2)**, itself a fork of
+> [SnosMe/awakened-poe-trade](https://github.com/SnosMe/awakened-poe-trade).
+> Please report UI / pricing bugs there only if they also happen with the official Electron build;
+> Wayland-specific issues belong here.
+
 A Rust rewrite of the **host process** of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2)
 (the Path of Exile 2 price-check overlay), built for Linux Wayland (KDE Plasma, GNOME, wlroots).
 
@@ -32,7 +38,8 @@ the same localhost HTTP/WebSocket contract as upstream's Electron `main/` proces
 - [ ] HiDPI / fractional scaling coordinate mapping (scale 1 only for now)
 - [ ] Built-in browser widget (`<webview>` is Electron-only)
 - [ ] Heist gem OCR (Windows-only upstream too)
-- [ ] Packaging: AUR, AppImage, Flatpak
+- [x] AppImage (`scripts/build-appimage.sh`)
+- [ ] Packaging: AUR, Flatpak
 
 ## Requirements
 
@@ -60,3 +67,33 @@ cargo run --release -- --debug   # enables WebKit inspector (right click > Inspe
 ```
 
 Logs: `RUST_LOG=ee2=debug`.
+
+## AppImage
+
+Download `Exiled_Exchange_2-Wayland-*.AppImage` from the
+[releases](https://github.com/chaminaud/ee2-wayland/releases), then:
+
+```sh
+chmod +x Exiled_Exchange_2-Wayland-*.AppImage
+./Exiled_Exchange_2-Wayland-*.AppImage
+```
+
+The AppImage contains the host and the prebuilt upstream renderer. **GTK4, WebKitGTK 6 and
+gtk4-layer-shell are taken from the system** (WebKitGTK does not relocate reliably), so install them:
+
+| Distro          | Packages                                                   |
+| --------------- | ---------------------------------------------------------- |
+| Arch / CachyOS  | `webkitgtk-6.0 gtk4-layer-shell`                           |
+| Fedora          | `webkitgtk6.0 gtk4-layer-shell`                            |
+| Debian / Ubuntu | `libwebkitgtk-6.0-4 libgtk4-layer-shell0`                  |
+
+It is built on a rolling distro and needs a recent glibc. Build it yourself with
+`scripts/build-appimage.sh` (output in `dist/`).
+
+## Credits & license
+
+- [Kvan7/Exiled-Exchange-2](https://github.com/Kvan7/Exiled-Exchange-2) — the PoE2 overlay this
+  port wraps (renderer used unchanged, as the `upstream/` submodule).
+- [SnosMe/awakened-poe-trade](https://github.com/SnosMe/awakened-poe-trade) — the original PoE1 tool.
+
+MIT, same as upstream — see [LICENSE](LICENSE).
