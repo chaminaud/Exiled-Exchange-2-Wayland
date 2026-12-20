@@ -260,7 +260,14 @@ impl Controller {
                 self.file_writer.flush_client_log();
                 self.log_watcher.reparse();
             }
-            "OVERLAY->MAIN::focus-game" => self.assert_game_active(),
+            "OVERLAY->MAIN::focus-game" => {
+                if self.interactable {
+                    self.assert_game_active();
+                } else {
+                    // Out of sync with the renderer: it still shows a widget, close it anyway.
+                    self.release_overlay();
+                }
+            }
             "OVERLAY->MAIN::render-state" => {
                 self.should_show = p["shouldShow"].as_bool().unwrap_or(true);
                 self.sync_visibility();
@@ -397,9 +404,7 @@ impl Controller {
             UiEvent::ExternalOpened => {
                 // Leave interactive mode without refocusing the game: the browser gets focus.
                 if self.interactable {
-                    self.interactable = false;
-                    self.tracker = None;
-                    self.cmd(OverlayCmd::Interactive(false));
+                    self.release_overlay();
                 }
             }
             UiEvent::Quit => {}
@@ -642,11 +647,28 @@ impl Controller {
         self.set_game_active(false);
     }
 
+    /// Make the overlay click-through and let the renderer hide its "hide-on-blur"
+    /// widgets: once click-through, their close button can't be clicked anymore.
+    fn release_overlay(&mut self) {
+        self.interactable = false;
+        self.tracker = None;
+        self.cmd(OverlayCmd::Interactive(false));
+        self.hub.broadcast(
+            "MAIN->OVERLAY::focus-change",
+            json!({ "game": self.game_active, "overlay": false, "usingHotkey": false }),
+        );
+        self.sync_visibility();
+    }
+
     fn assert_game_active(&mut self) {
         if !self.interactable {
             return;
         }
         self.interactable = false;
+        // Upstream stops tracking on mousedown, but clicks on our Wayland surface never
+        // reach XWayland. Without this, closing with the hold key (Ctrl) still down
+        // re-activates the overlay on the next pointer motion.
+        self.tracker = None;
         self.cmd(OverlayCmd::Interactive(false));
         self.x.activate_game();
         self.set_game_active(true);
